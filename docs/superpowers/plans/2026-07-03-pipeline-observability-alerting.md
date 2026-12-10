@@ -14,7 +14,7 @@
 - Test coverage **≥90%** is a hard gate: `cd functions && pytest` (`--cov-fail-under=90`, live tests deselected). TDD — failing test first.
 - `terraform -chdir=terraform validate` must pass.
 - **Single prod environment.** Deploy = `terraform -chdir=terraform plan -out=PLAN` then `apply PLAN` — never blind `-auto-approve` (deploy guard blocks it).
-- **Deploy MUST export BOTH** `TF_VAR_alert_email="anzekravanja@gmail.com"` **AND** `TF_VAR_ga_measurement_id="G-P3C545NTG6"` — omitting either silently deletes the monitoring email channel / the live `GA_MEASUREMENT_ID` env. The email is passed via env var only, never committed.
+- **Deploy MUST export BOTH** `TF_VAR_alert_email="<alert-email>"` **AND** `TF_VAR_ga_measurement_id="<ga-measurement-id>"` — omitting either silently deletes the monitoring email channel / the live `GA_MEASUREMENT_ID` env. The email is passed via env var only, never committed.
 - `shared/` is vendored into each function dir by Terraform (`stage-functions.sh`) at deploy — never run that script by hand and never commit vendored copies. Edit only the canonical `functions/shared/…`.
 - Structured logs: `obs.log_event(severity, event, **fields)` prints one JSON line; `event` and now `errorClass` are the fields Cloud Monitoring filters key on.
 - Worst-case weather fetch wall-clock must stay `< 120s` (weather-worker timeout): `JITTER + RETRY_ATTEMPTS×REQUEST_TIMEOUT + (RETRY_ATTEMPTS-1)×RETRY_WAIT_MAX`.
@@ -567,7 +567,7 @@ Expected: PASS, `--cov-fail-under=90` satisfied. (If a stale `.coverage` from th
 Run:
 ```bash
 terraform -chdir=terraform validate
-git -C /Users/anzekravanja/Projects/mountain-weatherman-app status --short
+git status --short
 ```
 Expected: `Success!` and a **clean** working tree (deploy builds the working tree — uncommitted code would ship untracked; everything must be committed on the branch first).
 
@@ -575,7 +575,7 @@ Expected: `Success!` and a **clean** working tree (deploy builds the working tre
 
 Run:
 ```bash
-TF_VAR_alert_email="anzekravanja@gmail.com" TF_VAR_ga_measurement_id="G-P3C545NTG6" \
+TF_VAR_alert_email="<alert-email>" TF_VAR_ga_measurement_id="<ga-measurement-id>" \
   terraform -chdir=terraform plan -out=/tmp/pipeline-fix.tfplan
 ```
 Expected: a plan that **changes** (not destroys) the 5 function source objects + `weather-worker` service (new env vars) + the `pipeline_errors` alert policy filter. **Abort if** the plan shows `module.web…GA_MEASUREMENT_ID … -> null` or any `module.monitoring…` notification-channel **deletion** — that means a `TF_VAR_` was missing. Read the plan and confirm: weather-worker gains `WEATHER_FETCH_*`, and the alert filter gains `errorClass="actionable"`.

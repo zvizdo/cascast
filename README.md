@@ -133,7 +133,7 @@ satellite scenes). Undeliverable messages retry then land in `refresh-dlq`. The 
 
 Weather + NWAC retry once on failure; all four route undeliverable messages to `refresh-dlq` (a
 monitored alert fires if it ever has messages). You can force any source for one mountain on demand by
-publishing `{ "mountainId": "<id>" }` to its `*-refresh` topic (or `POST /api/admin/trigger-refresh?mountainId=<id>&type=weather|nwac|snotel|satellite`).
+publishing `{ "mountainId": "<id>" }` to its `*-refresh` topic (or `POST /api/admin/trigger-refresh?mountainId=<id>&type=weather|nwac|snotel|satellite` with `Authorization: Bearer <ADMIN_TRIGGER_SECRET>`).
 
 Where each feed lands (every source keeps a **latest** record for fast reads *and* appends a dated **history** entry):
 
@@ -255,6 +255,7 @@ Copy `.env.local.example` → `.env.local`. Keys (full reference: interface-cont
 | `GCP_PROJECT` | GCP project id (`mountain-weatherman-app`) |
 | `GCS_BUCKET_WEATHER` / `GCS_BUCKET_SATELLITE` | private buckets for forecast blobs / satellite scenes |
 | `TOPIC_WEATHER_REFRESH` / `TOPIC_NWAC_REFRESH` / `TOPIC_SNOTEL_REFRESH` / `TOPIC_SATELLITE_REFRESH` | Pub/Sub topic paths used to trigger refreshes (e.g. the admin force-refresh endpoint) |
+| `ADMIN_TRIGGER_SECRET` | Bearer secret required by `POST /api/admin/trigger-refresh` (endpoint fails closed with 503 when unset) |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | optional; map renders a placeholder when unset |
 | `NEXT_PUBLIC_EOX_ATTRIBUTION` | EOX s2cloudless attribution string (footer; has a built-in fallback) |
 | `FIRESTORE_EMULATOR_HOST` / `PUBSUB_EMULATOR_HOST` | local emulator hosts |
@@ -288,7 +289,7 @@ terraform -chdir=terraform apply
 terraform -chdir=terraform output -raw web_url     # the live Cloud Run URL
 ```
 
-Live: `https://mtn-weather-web-hne2exapaa-uw.a.run.app` (service `mtn-weather-web`, us-west1).
+Live: `<your-cloud-run-url>` (service `mtn-weather-web`, us-west1; retrieve via `terraform -chdir=terraform output -raw web_url`).
 
 Notes:
 - **One-time CDSE secret bootstrap**: the satellite worker needs its CDSE secret version before it

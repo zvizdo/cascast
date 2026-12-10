@@ -41,9 +41,14 @@ module "pubsub" {
 }
 
 module "iam" {
-  source     = "./modules/iam"
-  project_id = var.project_id
-  depends_on = [google_project_service.required_apis]
+  source           = "./modules/iam"
+  project_id       = var.project_id
+  weather_bucket   = module.storage.weather_bucket_name
+  satellite_bucket = module.storage.satellite_bucket_name
+  terrain_bucket   = module.storage.terrain_bucket_name
+  geo_bucket       = module.storage.geo_bucket_name
+  topic_ids        = module.pubsub.topic_ids
+  depends_on       = [google_project_service.required_apis]
 }
 
 module "scheduler" {
