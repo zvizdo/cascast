@@ -81,3 +81,6 @@ functions/tools/peaks.json
 
 # Brainstorming visual companion (local mockups)
 .superpowers/
+
+# Local MCP server configuration
+.mcp.json
